@@ -12,6 +12,8 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
+If `py -3.12` does not recognize a newly installed Python on Windows, create the environment with `& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv .venv` instead. This was needed on the development machine.
+
 Open the localhost address printed by Streamlit. The configuration binds to `127.0.0.1` and disables Streamlit usage telemetry. After installation, the app itself requires no network access.
 
 ## Run on macOS or Linux

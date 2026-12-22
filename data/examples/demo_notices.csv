@@ -1,0 +1,4 @@
+notice_id,event_id,bank,service,published_at,valid_from,valid_until,status,summary,source_type,source_url,reviewed
+A1,event-a,Demo Bank A,mobile transfers,2026-01-10T08:30:00+06:00,2026-01-10T09:00:00+06:00,2026-01-10T11:00:00+06:00,paused,Mobile transfers are paused from 9 to 11. No action is needed.,synthetic,,0
+A2,event-a,Demo Bank A,mobile transfers,2026-01-10T11:00:00+06:00,2026-01-10T11:00:00+06:00,2026-01-10T12:00:00+06:00,operational,Mobile transfers are available again.,synthetic,,0
+B1,event-b,Demo Bank B,app login,2026-01-12T12:05:00+06:00,2026-01-12T12:00:00+06:00,2026-01-12T13:00:00+06:00,paused,App login is unavailable for one hour.,synthetic,,0

@@ -9,6 +9,8 @@ data/collection/*.csv
 data/reference/
 data/**/*.csv
 data/**/*.sqlite
+!data/examples/demo_notices.csv
+!data/examples/demo_security_events.csv
 models/*
 !models/.gitkeep
 *.log

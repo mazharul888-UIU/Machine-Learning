@@ -22,3 +22,10 @@ Implement the ML training and evaluation pipeline after a separate request.
 - Added one shared `normalize()` function for the app path and future training, plus fictional-input tests.
 - Added a conditional, seed-42 grouped split generator for a future CSV without a split column. It did not run on the current reference CSV.
 - Training and final test evaluation remain pending.
+
+## Offline analysis update
+
+- Added explicit secret-request cues, service-status claim extraction, time-aware bank notice matching, and reported security-event context.
+- Standard mode requires complete, locally reviewed official evidence. With no curated records, it returns insufficient evidence. Demo mode uses fictional notices and a fictional event under `data/examples/`.
+- Connected the checks to `analyze()` and the four result cards. The phishing card remains unavailable until model training.
+- Added evidence schemas and a demo script. Real notice/event review, model training, and behavioral checks for this new backend remain for later stages.

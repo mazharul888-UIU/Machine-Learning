@@ -1,6 +1,6 @@
 """Local Stage 1 interface for PanicShield AI."""
 
-from datetime import date, time
+from datetime import date, datetime, time
 
 import streamlit as st
 
@@ -9,10 +9,19 @@ from src.panicshield.analyze import analyze
 
 MAX_MESSAGE_LENGTH = 5000
 EXAMPLES = {
-    "Choose an example": "",
-    "Fictional outage alert": "Example Bank: Mobile transfers are paused today. Check the official app for updates.",
-    "Fictional verification request": "Example Bank: Your account needs urgent verification. Share your code with support.",
-    "Fictional service update": "Example Credit Union: App login is available again. Open the official app for details.",
+    "Choose an example": None,
+    "Fictional outage alert": {
+        "text": "Demo Bank A: Mobile transfers are paused. Check the official app for updates.",
+        "bank": "Demo Bank A", "service": "mobile transfers", "received_at": "2026-01-10T09:30:00+06:00",
+    },
+    "Fictional secret request": {
+        "text": "Demo Bank A: Mobile transfers are paused. Share your OTP to restore access.",
+        "bank": "Demo Bank A", "service": "mobile transfers", "received_at": "2026-01-10T09:30:00+06:00",
+    },
+    "Fictional conflicting update": {
+        "text": "Demo Bank B: App login is available again.",
+        "bank": "Demo Bank B", "service": "app login", "received_at": "2026-01-12T12:30:00+06:00",
+    },
 }
 
 
@@ -36,7 +45,22 @@ def on_mode_change() -> None:
 
 
 def on_example_change() -> None:
-    st.session_state["message"] = EXAMPLES[st.session_state["example"]]
+    example = EXAMPLES[st.session_state["example"]]
+    if example is None:
+        st.session_state["message"] = ""
+        st.session_state["bank"] = ""
+        st.session_state["service"] = ""
+        st.session_state["time_known"] = False
+        st.session_state.pop("received_date", None)
+        st.session_state.pop("received_time", None)
+    else:
+        st.session_state["message"] = example["text"]
+        st.session_state["bank"] = example["bank"]
+        st.session_state["service"] = example["service"]
+        stamp = datetime.fromisoformat(example["received_at"])
+        st.session_state["time_known"] = True
+        st.session_state["received_date"] = stamp.date()
+        st.session_state["received_time"] = stamp.time().replace(tzinfo=None)
     st.session_state.pop("result", None)
     st.session_state.pop("input_error", None)
 
@@ -168,7 +192,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 result = st.session_state.get("result")
-st.info(result["recommendation"] if result else "Ready for a redacted message. The sender remains unverified.")
+if not result:
+    st.info("Ready for a redacted message. The sender remains unverified.")
+elif result["recommendation_level"] == "warning":
+    st.error(result["recommendation"])
+elif result["recommendation_level"] == "caution":
+    st.warning(result["recommendation"])
+else:
+    st.info(result["recommendation"])
 for number, label, key, detail in (
     ("01", "Phishing check", "phishing", "Text classification will appear here."),
     ("02", "What the sender asks you to do", "action", "Requests for sensitive information will appear here."),
@@ -178,13 +209,17 @@ for number, label, key, detail in (
     with st.container(border=True):
         st.markdown(f"**{number} · {label}**")
         st.write(result[key] if result else "Not ready yet")
-        st.caption(detail)
+        if result:
+            st.text(result[f"{key}_detail"])
+        else:
+            st.caption(detail)
 
 with st.expander("How it works and what to expect"):
     st.write(
-        "This Stage 1 interface is ready for user input. Later versions will add a text classifier, "
-        "action rules, reviewed bank notices, and security event context. The current cards are "
-        "placeholders and do not analyze the message."
+        "The action card uses explicit secret-request rules. The bank notice and security-event cards "
+        "compare locally reviewed records with the claimed bank, service and receipt time. Demo mode "
+        "uses fictional records. The phishing classifier is not trained yet, so it makes no prediction. "
+        "A matching notice or event cannot verify the sender."
     )
 
 st.markdown(

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env*
+*.joblib
+*.pkl
+data/private/
+data/collection/*.csv
+data/reference/
+data/**/*.csv
+data/**/*.sqlite
+models/*
+!models/.gitkeep
+*.log
+.streamlit/secrets.toml

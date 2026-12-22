@@ -22,3 +22,21 @@ def test_analyze_and_clear() -> None:
     assert app.session_state["message"] == ""
     assert app.session_state["mode"] == "Standard"
     assert "result" not in app.session_state
+
+
+def test_demo_picker_and_unknown_receipt_time() -> None:
+    app = AppTest.from_file(str(APP)).run()
+    app.radio(key="mode").set_value("Demo").run()
+    assert not app.exception
+    app.selectbox(key="example").select("Fictional outage alert").run()
+    assert app.session_state["message"].startswith("Example Bank:")
+
+    app.checkbox(key="time_known").check().run()
+    app.button(key="analyze_button").click().run()
+    assert not app.exception
+    assert "Enter both the received date and time" in app.session_state["input_error"]
+
+    app.button(key="clear_button").click().run()
+    assert app.session_state["mode"] == "Standard"
+    assert app.session_state["message"] == ""
+    assert "input_error" not in app.session_state

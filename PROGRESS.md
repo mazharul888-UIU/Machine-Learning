@@ -9,6 +9,7 @@
 - On this Windows machine, `py -3.12` did not discover the new installation, so the environment was created with the installed Python 3.12 executable directly.
 - Smoke test passed (`1 passed`); the local Streamlit server started and returned HTTP 200 at `http://127.0.0.1:8501/`.
 - No dataset was loaded, no model was trained, and no data evaluation was run.
+- Refreshed the interface with a clearer message-first layout, privacy guidance, a persistent Demo banner, optional details, and more legible result cards. The analysis statuses remain explicit placeholders.
 
 ## Next stage
 

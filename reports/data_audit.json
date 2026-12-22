@@ -1,0 +1,80 @@
+{
+  "source": {
+    "format": "CSV (UTF-8 with optional BOM)",
+    "canonical": "data\\reference\\PanicShield.csv",
+    "sha256": "f2709337c9316c7a070a4888f133608071053fba81fb0419bbe1c207af36479b",
+    "sqlite_cross_check": {
+      "status": "match",
+      "csv_only_rows": 0,
+      "sqlite_only_rows": 0
+    }
+  },
+  "columns": [
+    "message_id",
+    "text",
+    "label",
+    "split",
+    "source_id",
+    "source_row"
+  ],
+  "row_count": 7407,
+  "label_counts": {
+    "normal": 5424,
+    "promo": 428,
+    "smishing": 1122,
+    "spam": 433
+  },
+  "split_counts_all": {
+    "test": 1114,
+    "train": 5155,
+    "validation": 1138
+  },
+  "binary_task": {
+    "positive": "smishing",
+    "negative": [
+      "normal",
+      "ham",
+      "promo"
+    ],
+    "excluded": [
+      "spam",
+      "general spam"
+    ],
+    "row_count": 6974,
+    "split_counts": {
+      "test": 1048,
+      "train": 4854,
+      "validation": 1072
+    }
+  },
+  "source_counts": {
+    "MS22": 5721,
+    "SI": 1686
+  },
+  "missing_fields": {
+    "message_id": 0,
+    "text": 0,
+    "label": 0,
+    "split": 0,
+    "source_id": 0,
+    "source_row": 0
+  },
+  "duplicate_ids": {
+    "extra_rows": 0,
+    "id_groups": 0
+  },
+  "cross_split_overlap": {
+    "exact_text_pairs": 0,
+    "normalized_template_pairs": 0,
+    "near_duplicate_distinct_template_pairs": 128,
+    "near_duplicate_message_pairs": 144,
+    "method": "Canonical text uses shared normalization and punctuation folding. Near pairs are heuristic SimHash candidates (Hamming <= 7, length ratio >= .75) confirmed by SequenceMatcher >= .90; identical canonical templates are counted separately."
+  },
+  "split_origin": "provided by CSV",
+  "generated_split": null,
+  "warnings": [],
+  "cautions": [
+    "Likely near-duplicate text crosses the supplied splits. Existing split was preserved; review leakage risk before model selection."
+  ],
+  "test_partition_policy": "Only aggregate structure and overlap counts; no test messages or model scores are reported."
+}

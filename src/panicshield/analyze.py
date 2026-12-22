@@ -1,5 +1,7 @@
 """Single entry point for future message analysis."""
 
+from src.panicshield.normalize import normalize
+
 
 def analyze(
     text: str,
@@ -9,6 +11,9 @@ def analyze(
     mode: str = "Standard",
 ) -> dict[str, str]:
     """Return an explicit placeholder; Stage 1 does not score messages."""
+    # The app and future training code share this cleaning boundary.
+    # No normalized or raw message is returned, logged, cached, or displayed.
+    normalize(text)
     return {
         "recommendation": "Analysis is not ready yet. Sender unverified.",
         "phishing": "Not ready yet",

@@ -13,4 +13,12 @@
 
 ## Next stage
 
-Implement data preparation and the ML pipeline only after a separate request.
+Implement the ML training and evaluation pipeline after a separate request.
+
+## Data preparation update
+
+- Audited the canonical CSV and read-only SQLite message table: 7,407 rows; CSV and SQLite match; expected label and binary split counts match; no missing fields or duplicate IDs.
+- Kept the provided split. Found 144 heuristic near-duplicate message pairs across splits (128 distinct normalized-template pairs); this is a structural caution for later model work, not a performance score.
+- Added one shared `normalize()` function for the app path and future training, plus fictional-input tests.
+- Added a conditional, seed-42 grouped split generator for a future CSV without a split column. It did not run on the current reference CSV.
+- Training and final test evaluation remain pending.

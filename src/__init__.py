@@ -1,0 +1,1 @@
+"""PanicShield application package."""

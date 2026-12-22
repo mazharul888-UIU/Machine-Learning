@@ -1,0 +1,10 @@
+Python 3.12.16 / scikit-learn 1.8.0
+Training 4854. Validation 1072. Test data checked structurally only.
+Positive = smishing. General spam excluded. Threshold 0.50 throughout.
+Validation group             n    TN   FP   FN   TP   Precis   Recall       F1
+Predict none              1072   898    0  174    0    0.000    0.000    0.000
+Masked token rule         1072   856   42   17  157    0.789    0.902    0.842
+Word LR / All             1072   885   13    6  168    0.928    0.966    0.946
+Word LR / MS22             798   735    2    1   60    0.968    0.984    0.976
+Word LR / SI               274   150   11    5  108    0.908    0.956    0.931
+Pilot only. No outage-linked data or sender authentication. No test predictions.

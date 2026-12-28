@@ -1,6 +1,6 @@
 # Local evidence records
 
-Keep real evidence under `data/curated/`, which is excluded from Git. The app reads CSV files offline and does not fetch URLs. Standard mode has no verified records by default and therefore reports insufficient evidence.
+Keep real evidence CSVs under `data/curated/`, where they are excluded from Git. The app reads CSV files offline and does not fetch URLs. The collected official-source candidates are documented in [the evidence register](../docs/EVIDENCE_REGISTER.md). No row is human-approved yet, so Standard mode reports insufficient evidence.
 
 ## Bank notices
 
@@ -11,6 +11,7 @@ Columns: `notice_id,event_id,bank,service,published_at,valid_from,valid_until,st
 - Use `paused` or `operational` for `status`.
 - Use `bank_official` for `source_type` and `1` for `reviewed` only after a human has checked the original first-party notice.
 - Provide a source URL and complete ISO 8601 timestamps with offsets, such as `2026-01-10T09:00:00+06:00`.
+- Preserve the source's precision for incomplete candidates (date-only or offset missing), keep `reviewed=0`, and leave genuinely unknown fields empty. Such rows are ineligible. Never invent a time or treat the retrieval time as publication.
 - The notice applies only if `published_at <= received_at` and `valid_from <= received_at < valid_until`, with an exact bank and service match.
 - Conflicting eligible statuses yield `Unclear`. A matching outage does not authenticate the message sender.
 

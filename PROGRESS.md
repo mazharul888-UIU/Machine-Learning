@@ -29,3 +29,28 @@ Implement the ML training and evaluation pipeline after a separate request.
 - Standard mode requires complete, locally reviewed official evidence. With no curated records, it returns insufficient evidence. Demo mode uses fictional notices and a fictional event under `data/examples/`.
 - Connected the checks to `analyze()` and the four result cards. The phishing card remains unavailable until model training.
 - Added evidence schemas and a demo script. Real notice/event review, model training, and behavioral checks for this new backend remain for later stages.
+
+## Official evidence and academic materials
+
+- Collected six service records from four historical notice windows (HSBC Vietnam and Monzo), plus five security or awareness records (BGD e-GOV CIRT and Bank DKI). Cross-checked their official source publications, dates and scope. Two Monzo service records contain complete timing and await student approval. Other records have incomplete timing or applicability and remain background candidates. All 11 records retain `reviewed=0`.
+- Stored the real-source CSVs locally under `data/curated/`; documented provenance, scope and review requirements in `docs/EVIDENCE_REGISTER.md`. The app has no eligible real records until a human approves a qualifying row.
+- Prepared `docs/PROJECT_REPORT.md`, `docs/ARCHITECTURE.md`, and the standalone 11-slide `docs/PRESENTATION.html` for the university project, with PDF copies of the report and slides. The report and slides have explicit pending model results.
+- This update did not train, evaluate or behaviorally test the model or application.
+
+## 70/30 experiment, 28 December 2026
+
+- Grouped 6,974 SMS into 4,882 training and 2,092 test records. The original 1,048 test messages stayed in the holdout. The split and trained artifacts are local under `models/`.
+- Selected word TF-IDF with balanced logistic regression by five-fold mean F1 of 91.37%. The character model reached 91.04%.
+- Froze the selected model and evaluated once. Test accuracy was 97.47%, precision 87.77%, recall 97.92% and F1 92.57%. The classifier missed 7 smishing messages and flagged 46 negative examples.
+- All 24 software tests passed. The trained model loaded in Streamlit and the fictional secret request retained its warning alongside a supported outage claim.
+- The [current report](docs/PROJECT_REPORT.md) records the results and limits. Standard mode still needs human approval of qualifying evidence.
+
+## Multilingual experiment, 29 December 2026
+
+The separate Bangla, Banglish and mixed model used 3,689 training and 1,581 test records. Five-fold validation selected word TF-IDF and logistic regression. The held-out accuracy was 96.90% and smishing F1 was 96.19%. The app uses script and vocabulary cues to select the language model. See [the multilingual results](data/MULTILINGUAL.md) for the routing limitation.
+
+## SMS interface and payment notices, 29 December 2026
+
+- Simplified the page to a single result with optional bank or mobile operator details and receipt time. Added rules for SIM requests and large payout offers.
+- Added a payment OTP notice for messages that explicitly warn against sharing a code and match the payment format. Extra links and disclosure requests prevent the match.
+- Verified the interface with 43 passing software tests. The reported holdout scores measure the classifiers before the interface applies its rules.

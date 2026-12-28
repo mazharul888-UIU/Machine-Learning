@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PanicShield AI | University ML project</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; --ink: #183c42; --teal: #17686b; --muted: #526b6f; --paper: #f5f8f7; --line: #cbded8; --amber: #805512; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e3ebe8; color: var(--ink); }
+    .toolbar { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar strong { margin-right: auto; }
+    button { border: 1px solid #a8c5bf; background: white; color: var(--ink); padding: 8px 14px; border-radius: 7px; font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #0c7c81; outline-offset: 3px; }
+    button:disabled { opacity: .45; cursor: default; }
+    main { width: min(1280px, 100%); margin: 0 auto 18px; }
+    .slide { position: relative; display: flex; flex-direction: column; aspect-ratio: 16/9; min-height: 0; padding: 5.1% 5.7% 4%; background: var(--paper); box-shadow: 0 12px 34px #193e4020; overflow: hidden; }
+    .slide[hidden] { display: none; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(42px, 6.2vw, 83px); line-height: 1.04; letter-spacing: -.04em; }
+    h2 { font-size: clamp(26px, 3.55vw, 48px); line-height: 1.12; letter-spacing: -.025em; }
+    h3 { font-size: clamp(17px, 2vw, 27px); line-height: 1.2; }
+    p, li, td, th { font-size: clamp(15px, 1.84vw, 24px); line-height: 1.42; }
+    .subtitle { color: var(--muted); margin-top: .6em; max-width: 100%; }
+    .body { flex: 1; margin-top: 4%; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; }
+    .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; }
+    .panel { border-top: 3px solid var(--teal); padding-top: 13px; }
+    .panel p { margin-top: .6em; }
+    .metric { font-size: clamp(30px, 5vw, 66px); font-weight: 700; line-height: 1.05; color: var(--teal); font-variant-numeric: tabular-nums; }
+    .metric-label { color: var(--muted); margin-top: 7px; }
+    ul, ol { margin: .55em 0 0; padding-left: 1.15em; }
+    li + li { margin-top: .42em; }
+    .source { font-size: clamp(10px, 1.03vw, 14px); line-height: 1.35; margin-top: auto; padding-top: 2%; color: var(--muted); }
+    a { color: #17686b; text-decoration: underline; }
+    .cover { background: #123d46; color: white; justify-content: center; }
+    .cover h1 { max-width: 85%; }
+    .cover p { max-width: 72%; color: #e3f3ed; margin-top: 2%; font-size: clamp(19px, 2.55vw, 34px); }
+    .cover .cover-meta { font-size: clamp(14px, 1.35vw, 19px); margin-top: 6%; color: #bde2d8; }
+    .emphasis { border-left: 5px solid var(--teal); padding: .6em 0 .6em 1em; background: #eaf2ef; margin-top: 3%; }
+    .emphasis p { font-weight: 600; }
+    .warning { border-left-color: #b9842e; background: #fff4df; color: #653e08; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th { text-align: left; color: #fff; background: var(--teal); }
+    th, td { border-bottom: 1px solid var(--line); padding: .4em .55em; }
+    tbody tr:nth-child(even) { background: #eaf2ef; }
+    .numeric { text-align: right; }
+    .flow { display: grid; grid-template-columns: 1fr auto 1.04fr auto 1.7fr; gap: 12px; align-items: center; }
+    .node { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 14px 12px; text-align: center; font-weight: 700; font-size: clamp(15px, 1.65vw, 22px); }
+    .node small { display: block; font-weight: 400; color: var(--muted); font-size: .76em; margin-top: .45em; }
+    .arrow { color: var(--teal); font-size: clamp(22px, 3vw, 38px); }
+    .branches { display: grid; gap: 8px; }
+    .branches .node { padding: 9px 12px; text-align: left; }
+    .pending { border-style: dashed; background: #f1f3f2; }
+    .formula { font-size: clamp(14px, 1.72vw, 23px); font-family: Arial, sans-serif; line-height: 1.65; padding: 12px 14px; background: #eaf2ef; border-radius: 8px; }
+    .demo-message { border-left: 4px solid var(--teal); padding: 12px 16px; background: white; }
+    .label { font-size: clamp(11px, 1.1vw, 15px); font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+    .references li { font-size: clamp(12px, 1.35vw, 18px); }
+    @media (max-width: 760px) { .slide { aspect-ratio: auto; min-height: 70vh; padding: 6%; overflow: visible; } .two, .three { grid-template-columns: 1fr; gap: 22px; } .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); text-align: center; } .source { padding-top: 20px; } .body { margin: 20px 0; } .cover h1, .cover p { max-width: 100%; } }
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .toolbar { display: none !important; }
+      main { width: 13.333in; margin: 0; }
+      .slide, .slide[hidden] { display: flex !important; width: 13.333in; height: 7.5in; aspect-ratio: 16/9; box-shadow: none; break-after: page; page-break-after: always; }
+      .slide:last-child { break-after: auto; page-break-after: auto; }
+      h1 { font-size: 60pt; } h2 { font-size: 32pt; } h3 { font-size: 18pt; }
+      p, li, td, th { font-size: 16pt; } .source { font-size: 10pt; }
+      .cover p { font-size: 24pt; } .cover .cover-meta { font-size: 14pt; }
+      .node, .formula { font-size: 16pt; } .metric { font-size: 44pt; }
+      .references li { font-size: 13pt; } .label { font-size: 11pt; }
+      .two { grid-template-columns: 1fr 1fr; gap: 5%; } .three { grid-template-columns: repeat(3, 1fr); gap: 4%; }
+      .flow { grid-template-columns: 1fr auto 1.04fr auto 1.7fr; } .arrow { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="toolbar" aria-label="Slide navigation">
+    <strong>PanicShield AI</strong>
+    <button id="previous">Previous</button>
+    <span id="counter" aria-live="polite"></span>
+    <button id="next">Next</button>
+    <button id="fullscreen">Full screen</button>
+    <button id="print">Print / PDF</button>
+  </nav>
+  <main id="slides">
+    <section class="slide cover" id="slide-1" aria-label="Title">
+      <h1>PanicShield AI</h1>
+      <p>Crisis-aware financial scam detection through SMS text and dated official evidence</p>
+      <p class="cover-meta">University machine learning project<br>Pre-training project review • 23 December 2026</p>
+    </section>
+
+    <section class="slide" id="slide-2" aria-label="Problem" hidden>
+      <h2>Banking messages during a crisis</h2>
+      <p class="subtitle">Urgent messages may exploit uncertainty about service interruptions.</p>
+      <div class="body two">
+        <div class="panel"><h3>Smishing</h3><p>A fraudulent SMS may imitate a bank, request a secret or direct the recipient to a phishing site.</p><p>Bangladesh CIRT reported the Error524 campaign affecting financial services and other sectors.</p></div>
+        <div class="panel"><h3>Service disruption</h3><p>Customers may receive real maintenance notices during an outage. A scammer can repeat the same service claim.</p><p>HSBC Vietnam's official archive provides examples of scheduled banking interruptions.</p></div>
+      </div>
+      <div class="emphasis"><p>Research goal: help users assess both the requested action and the relevant service claim.</p></div>
+      <p class="source">Sources: <a href="https://cirt.gov.bd/advisories/global-campaign-targeting-bd">BGD e-GOV CIRT, Error524 advisory, 13 Apr 2026</a> and <a href="https://www.hsbc.com.vn/en-vn/ways-to-bank/maintenance-schedule/">HSBC Vietnam maintenance archive</a>.</p>
+    </section>
+
+    <section class="slide" id="slide-3" aria-label="Objectives" hidden>
+      <h2>Four checks in one review</h2>
+      <div class="body two">
+        <div class="panel"><h3>Message analysis</h3><ul><li>Phishing text classifier (planned)</li><li>Secret disclosure requests and safety warnings (implemented rules)</li></ul></div>
+        <div class="panel"><h3>Dated context</h3><ul><li>Service claim versus bank notices</li><li>Reported security events for the matching service and time</li></ul></div>
+      </div>
+      <div class="emphasis"><p>The interface prioritizes a secret-request warning. The sender remains unverified regardless of a notice match.</p></div>
+      <p class="source">Source: PanicShield application design and current source modules.</p>
+    </section>
+
+    <section class="slide" id="slide-4" aria-label="Dataset" hidden>
+      <h2>7,407 audited reference messages</h2>
+      <p class="subtitle">Two source datasets, a canonical CSV, and a read-only SQLite cross-check.</p>
+      <div class="body two">
+        <table><thead><tr><th>Label</th><th class="numeric">Rows</th></tr></thead><tbody><tr><td>Normal</td><td class="numeric">5,424</td></tr><tr><td>Promotional</td><td class="numeric">428</td></tr><tr><td>General spam</td><td class="numeric">433</td></tr><tr><td>Smishing</td><td class="numeric">1,122</td></tr><tr><td><strong>Total</strong></td><td class="numeric"><strong>7,407</strong></td></tr></tbody></table>
+        <div><div class="metric">6,974</div><p class="metric-label">Binary classification rows</p><table><thead><tr><th>Partition</th><th class="numeric">Rows</th></tr></thead><tbody><tr><td>Train</td><td class="numeric">4,854</td></tr><tr><td>Validation</td><td class="numeric">1,072</td></tr><tr><td>Test</td><td class="numeric">1,048</td></tr></tbody></table></div>
+      </div>
+      <p>General spam is excluded. The supplied split is preserved.</p>
+      <p class="source">Sources: local data audit, MS22 (Mishra and Soni) and SI (shariul-islam). See <a href="../reports/data_audit.md">data audit</a>.</p>
+    </section>
+
+    <section class="slide" id="slide-5" aria-label="Data preparation" hidden>
+      <h2>Preparation and leakage checks</h2>
+      <div class="body three">
+        <div class="panel"><div class="metric">0</div><p class="metric-label">Missing recorded fields</p><p>CSV and SQLite match.</p></div>
+        <div class="panel"><div class="metric">0</div><p class="metric-label">Duplicate message IDs</p><p>No exact-text or identical normalized-template overlap across splits.</p></div>
+        <div class="panel"><div class="metric">144</div><p class="metric-label">Likely near-duplicate message pairs across splits</p><p>Heuristic similarity caution, requiring careful evaluation.</p></div>
+      </div>
+      <div class="emphasis"><p>Shared normalization masks URLs, emails and numeric secrets while preserving wording such as “never” and “do not”.</p></div>
+      <p class="source">Source: local structural audit. The 144 pairs comprise 128 distinct normalized-template pairs.</p>
+    </section>
+
+    <section class="slide" id="slide-6" aria-label="Architecture" hidden>
+      <h2>Local application architecture</h2>
+      <p class="subtitle">A single application boundary coordinates the independent checks.</p>
+      <div class="body">
+        <div class="flow" role="img" aria-label="Redacted SMS and optional context enter analyze, which routes to the planned classifier, secret rules, bank notices and events">
+          <div class="node">Redacted SMS<small>Bank, service, receipt time</small></div><div class="arrow">→</div>
+          <div class="node">analyze()<small>Shared normalization function</small></div><div class="arrow">→</div>
+          <div class="branches"><div class="node pending">Phishing classifier <small>Pending trained model</small></div><div class="node">Secret-request rules</div><div class="node">Service claim and bank notice</div><div class="node">Reported event lookup</div></div>
+        </div>
+        <div class="emphasis"><p>Four result cards. Local evidence is selected by mode. User text stays in session memory.</p></div>
+      </div>
+      <p class="source">Source: <a href="ARCHITECTURE.md">PanicShield architecture</a>. Dashed outline identifies pending model integration.</p>
+    </section>
+
+    <section class="slide" id="slide-7" aria-label="Evidence" hidden>
+      <h2>Official records and receipt-time matching</h2>
+      <div class="body two">
+        <div class="panel"><h3>Eligibility requirements</h3><p>Exact bank and service. Reviewed first-party notice with complete timing.</p><div class="formula">publication ≤ receipt<br>valid from ≤ receipt &lt; valid until</div><p>Agreement supports the service claim. Conflicts or missing evidence yield an explicit unresolved status.</p></div>
+        <div class="panel"><h3>Collection progress</h3><div class="metric">6 + 5</div><p class="metric-label">Service records and cybersecurity records</p><p>HSBC Vietnam, Monzo, Bangladesh CIRT and Bank DKI sources. Two Monzo rows have complete timing and await student review.</p><p>Zero records are human-approved for Standard mode.</p></div>
+      </div>
+      <p class="source">Source: <a href="EVIDENCE_REGISTER.md">Official-source evidence register</a>.</p>
+    </section>
+
+    <section class="slide" id="slide-8" aria-label="Demonstration" hidden>
+      <h2>Fictional demonstration scenario</h2>
+      <p class="subtitle">The expected behavior below illustrates the design. The latest backend behavioral verification is pending.</p>
+      <div class="body two">
+        <div><p class="label">Example SMS</p><p class="demo-message">Demo Bank A: Mobile transfers are paused. Share your OTP to restore access.</p><p style="margin-top: 1em">The relevant fictional notice describes a service pause during the selected receipt period.</p></div>
+        <div class="panel"><h3>Intended result</h3><ul><li>Phishing: model unavailable</li><li>Action: secret disclosure warning</li><li>Notice: supported claim</li><li>Event: fictional context</li></ul></div>
+      </div>
+      <div class="emphasis warning"><p>Do not disclose the OTP. Verify through an independently known bank channel.</p></div>
+      <p class="source">Source: PanicShield fictional demo script. Example outcomes are illustrative.</p>
+    </section>
+
+    <section class="slide" id="slide-9" aria-label="ML evaluation plan" hidden>
+      <h2>Planned ML experiment</h2>
+      <div class="body two">
+        <div class="panel"><h3>Candidate methods</h3><ul><li>Constant negative baseline</li><li>Masked-token flag</li><li>Word TF-IDF and logistic regression</li><li>Character TF-IDF and logistic regression</li></ul></div>
+        <div class="panel"><h3>Evaluation protocol</h3><ul><li>Fit on training text only</li><li>Compare validation precision, recall, F1 and confusion counts</li><li>Freeze the model and threshold</li><li>Evaluate the held-out test partition once</li></ul></div>
+      </div>
+      <div class="emphasis"><p>Validation and test metrics will be added after the planned experiment.</p></div>
+      <p class="source">Source: PanicShield project methodology.</p>
+    </section>
+
+    <section class="slide" id="slide-10" aria-label="Status and limitations" hidden>
+      <h2>Project status and limitations</h2>
+      <div class="body two">
+        <div class="panel"><h3>Implemented</h3><ul><li>Responsive local interface</li><li>Data audit and normalization</li><li>Rule and evidence lookup components</li><li>Official-source collection and documentation</li></ul></div>
+        <div class="panel"><h3>Remaining</h3><ul><li>Human review of eligible records</li><li>Training and model integration</li><li>Behavioral checks and frozen evaluation</li><li>Final performance results and discussion</li></ul></div>
+      </div>
+      <p>The application cannot authenticate senders, guarantee safety, or detect attacks on bank servers.</p>
+      <p class="source">Source: project progress and current implementation.</p>
+    </section>
+
+    <section class="slide" id="slide-11" aria-label="References" hidden>
+      <h2>Selected references</h2>
+      <div class="body references">
+        <ul>
+          <li>Mishra and Soni (2022), <a href="https://doi.org/10.17632/f45bkkt8pr.1">SMS Phishing Dataset for Machine Learning and Pattern Recognition</a>.</li>
+          <li>Shariul-islam, <a href="https://huggingface.co/datasets/shariul-islam/bengali-sms-smishing-dataset">Bengali SMS Smishing Dataset</a>, English subset.</li>
+          <li>BGD e-GOV CIRT, <a href="https://cirt.gov.bd/advisories/global-campaign-targeting-bd">Error524 advisory</a> (13 Apr 2026), <a href="https://cirt.gov.bd/alerts/situational-awareness-december-2026">December awareness alert</a> (21 Dec 2026).</li>
+          <li>HSBC Vietnam, <a href="https://www.hsbc.com.vn/en-vn/ways-to-bank/maintenance-schedule/">service maintenance notices</a>.</li>
+          <li>Monzo, <a href="https://monzo.statuspage.io/incidents/bqj8x61lhz7w">incident report of 13 Aug 2024</a>.</li>
+          <li>Bank DKI, <a href="https://www.bankjakarta.co.id/tentang-kami/media/siaran-pers/c571506f-00eb-4b67-8754-2a16374e4c1c">system recovery statement</a> (8 Apr 2025).</li>
+        </ul>
+        <p style="margin-top: 1em">Refer to the project report and evidence register for the full bibliography and eligibility decisions.</p>
+      </div>
+      <p class="source">Web sources consulted 23 December 2026.</p>
+    </section>
+  </main>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const previous = document.querySelector('#previous');
+    const next = document.querySelector('#next');
+    const counter = document.querySelector('#counter');
+    let current = 0;
+    function show(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => { slide.hidden = i !== current; });
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      history.replaceState(null, '', `#slide-${current + 1}`);
+      window.scrollTo(0, 0);
+    }
+    previous.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    document.querySelector('#fullscreen').addEventListener('click', async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    });
+    document.querySelector('#print').addEventListener('click', () => window.print());
+    document.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.altKey || event.metaKey || ['BUTTON', 'A'].includes(document.activeElement.tagName)) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+      if (event.key === 'Home') { event.preventDefault(); show(0); }
+      if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+    });
+    const match = location.hash.match(/^#slide-(\d+)$/);
+    show(match ? Number(match[1]) - 1 : 0);
+  </script>
+</body>
+</html>

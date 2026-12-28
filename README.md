@@ -1,6 +1,10 @@
 # PanicShield AI
 
-PanicShield is a local Streamlit interface for a university project about suspicious banking SMS. Data auditing, text cleaning, secret-request rules, service-claim extraction, and offline evidence comparison are implemented. The phishing model has not been trained, so its card says **Not ready yet** and makes no prediction.
+PanicShield reviews bank and SIM-related SMS locally in English, Bangla and Banglish. The English word TF-IDF and logistic regression classifier achieved **97.47% accuracy and 92.57% smishing F1** on 2,092 test messages. [Results and limitations](docs/PROJECT_REPORT.md)
+
+Paste the redacted SMS, choose **Bank** or **Mobile operator**, and select **Analyze**. The claimed sender name and receipt date and time are optional. The model uses the SMS text. A link alone prompts for the surrounding message because the model masks addresses.
+
+The app combines the classifier with rules for SIM scams, large payout offers and requests for secrets. A payment message that warns against sharing an OTP and matches the expected format can display **Payment OTP notice**. Additional instructions or links prevent that match. The sender remains unverified.
 
 ## Run on Windows PowerShell
 
@@ -15,6 +19,8 @@ py -3.12 -m venv .venv
 If `py -3.12` does not recognize a newly installed Python on Windows, create the environment with `& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv .venv` instead. This was needed on the development machine.
 
 Open the localhost address printed by Streamlit. The configuration binds to `127.0.0.1` and disables Streamlit usage telemetry. After installation, the app itself requires no network access.
+
+The repository includes code and aggregate reports. Datasets and trained models stay local. To enable predictions in a fresh clone, follow the [English training steps](#reproducing-the-7030-experiment) and the [multilingual setup](data/MULTILINGUAL.md). Until the required model is available, the app displays **Not ready yet**.
 
 ## Run on macOS or Linux
 
@@ -34,28 +40,51 @@ The expected 7,407 rows contain 5,424 normal, 428 promo, 433 general spam, and 1
 
 `src/panicshield/normalize.py` is the shared cleaning function for future training and the app path. It preserves existing `[URL]`, `[EMAIL]`, and `[NUMBER]` markers, masks contact details and secret values, and keeps negation. Run the fictional-fixture checks with `python -m pytest -p no:cacheprovider tests -q`.
 
+## Reproducing the 70/30 experiment
+
+The app now also loads a separate Bangla, Banglish and mixed SMS classifier. Its 1,581-message holdout accuracy was 96.90%. See [multilingual data, results and limitations](data/MULTILINGUAL.md). The English experiment below uses its own dataset and model.
+
+Use a fresh workspace with the private reference CSV. The split keeps the original 1,048 test messages and expands the holdout to 2,092. It groups similar templates and assigns the remaining 4,882 messages to five stratified folds. The experiment compares two baselines and two TF-IDF classifiers at threshold 0.5. The selected model is refitted on the full training partition.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.split_data
+.\.venv\Scripts\python.exe -m scripts.train
+```
+
+The app loads the resulting local artifact and manifest on the next analysis. Only use files generated in this workspace. A joblib file can execute code when loaded. Hash checks detect accidental changes and require a trusted manifest.
+
+The completed run is frozen. For a fresh experiment, review `reports/validation.json` before running `python -m scripts.evaluate freeze` and then `python -m scripts.evaluate final` once. The command verifies the code, dependencies, data, split, validation report and model hashes. It reserves `reports/final_evaluation.json` before scoring. On macOS and Linux use `.venv/bin/python` for these commands. Archive existing run outputs before reproducing a run.
+
 ## Rule and evidence checks
 
 `src/panicshield/rules.py` identifies an explicit request to share an OTP, PIN or password separately from a warning never to share one. `claims.py` extracts one clear claim about a supported service and its availability; ambiguous or conflicting wording yields `Unclear`. `context.py` compares that claim with a dated notice only when bank, service, publication time and validity interval match. A supported outage can still appear in a fraudulent message and never verifies the sender.
 
-Standard mode reads only reviewed local first-party records from `data/curated/`; that folder is empty by default, so the app reports insufficient evidence. Demo mode uses only fictional files under `data/examples/` and displays a persistent banner. See [data/SCHEMAS.md](data/SCHEMAS.md) before collecting real notice or event records. The three original SQLite notice summaries are background references, not proof of live service status. There is no live feed, website scraping, external AI service or risk score.
+The app uses Standard mode and reads eligible reviewed local evidence from `data/curated/`. The local collection contains six service records and five security/advisory records awaiting human review. The backend supports fictional records for software checks under `data/examples/`. See [data/SCHEMAS.md](data/SCHEMAS.md) and [the source register](docs/EVIDENCE_REGISTER.md).
 
-The interface keeps user text in its active session. It does not log, save or transmit messages or activate links from them. The phishing card will remain unavailable until a separately requested training and evaluation phase.
+The interface keeps user text in its active session. It does not log, save or transmit messages or activate links from them. A missing or incompatible local model yields **Not ready yet**.
 
 ## Project layout
 
 - `app.py`: single page interface.
 - `src/panicshield/analyze.py`: the one `analyze()` entry point used by the app.
-- `src/panicshield/normalize.py`: shared text cleaning; `rules.py`, `claims.py`, and `context.py` implement transparent offline checks. `model.py` remains a placeholder.
+- `src/panicshield/normalize.py`: shared text cleaning. `rules.py`, `claims.py`, and `context.py` implement offline checks. `model.py` loads the local classifier when available.
 - `scripts/audit_data.py`: local aggregate data audit and optional grouped split creation.
-- `scripts/train.py` and `scripts/evaluate.py`: future command entry points.
-- `data/reference/`: existing starter datasets, kept private and unused in Stage 1.
-- `data/curated/`: future reviewed bank notices.
-- `data/examples/`: existing starter examples; the Stage 1 picker uses three fictional messages embedded in the app.
+- `scripts/train.py` and `scripts/evaluate.py`: explicit training, freeze and final evaluation commands.
+- `data/reference/`: existing starter datasets, kept private and audited structurally.
+- `data/curated/`: local official-source candidate records awaiting review, CSVs excluded from Git.
+- `data/examples/`: fictional records for offline rule and context checks.
 - `models/`, `reports/`, `docs/`, `tests/`: artifacts, documentation and tests.
 
 The earlier `src/analysis.py` and `src/config.py` remain in the folder for preservation, but the current app imports only `src/panicshield/analyze.py`.
 
+## Academic materials
+
+- [Project report](docs/PROJECT_REPORT.md) includes the completed experiment. The [PDF](docs/PanicShield_Project_Report.pdf) is the earlier pre-training edition.
+- [Architecture diagram](docs/ARCHITECTURE.md) shows the offline training pipeline and application data flow.
+- [Presentation](docs/PRESENTATION.html) ([PDF](docs/PanicShield_Presentation.pdf)) covers the pre-training design. Open in a browser and use the arrow keys or navigation buttons.
+- [Evidence register](docs/EVIDENCE_REGISTER.md): source links, precise dates, scope and outstanding review decisions.
+- [Demo script](docs/DEMO_SCRIPT.md): short fictional walkthrough.
+
 ## Privacy and scope
 
-Remove OTPs, PINs and account numbers before entering text. Messages remain in the Streamlit session and are not logged, saved or transmitted by the application. The app cannot verify who sent a message or guarantee that it is safe. Dataset preparation, model training and evaluation belong to later stages.
+Remove OTPs, PINs and account numbers before entering text. Messages remain in the Streamlit session and are not logged, saved or transmitted by the application. The app cannot verify who sent a message or guarantee that it is safe. Human evidence approval remains pending.

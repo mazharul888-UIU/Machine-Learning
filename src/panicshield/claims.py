@@ -14,7 +14,7 @@ _SENTENCE = re.compile(r"[.;!?\n]+")
 _PAUSED = re.compile(r"\b(?:paused|suspended|unavailable|offline|down|not available|not working|cannot access|can['’]?t access)\b", re.I)
 _OPERATIONAL = re.compile(r"\b(?:available again|restored|resumed|back online|working again|operational|available)\b", re.I)
 _NEGATED_PAUSE = re.compile(r"\b(?:not|no longer)\s+(?:paused|suspended|down|offline)\b", re.I)
-_NEGATED_AVAILABLE = re.compile(r"\b(?:not|isn['’]?t|aren['’]?t)\s+available\b", re.I)
+_NEGATED_AVAILABLE = re.compile(r"\b(?:not|no longer|isn['’]?t|aren['’]?t)\s+(?:available|operational|working|restored|back online)\b", re.I)
 _NEGATED_UNAVAILABLE = re.compile(r"\b(?:not|no longer)\s+unavailable\b", re.I)
 
 
@@ -31,10 +31,10 @@ def extract_claim(text: str) -> dict[str, str | None]:
             continue
         states: set[str] = set()
         without_negated_pause = _NEGATED_UNAVAILABLE.sub(" ", _NEGATED_PAUSE.sub(" ", sentence))
-        if _PAUSED.search(without_negated_pause):
+        if _PAUSED.search(without_negated_pause) or _NEGATED_AVAILABLE.search(sentence):
             states.add("paused")
         without_negated_available = _NEGATED_AVAILABLE.sub(" ", sentence)
-        if _OPERATIONAL.search(without_negated_available) or _NEGATED_PAUSE.search(sentence):
+        if _OPERATIONAL.search(without_negated_available) or _NEGATED_PAUSE.search(sentence) or _NEGATED_UNAVAILABLE.search(sentence):
             states.add("operational")
         for service in services:
             for state in states:

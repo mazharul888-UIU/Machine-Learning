@@ -54,3 +54,10 @@ The separate Bangla, Banglish and mixed model used 3,689 training and 1,581 test
 - Simplified the page to a single result with optional bank or mobile operator details and receipt time. Added rules for SIM requests and large payout offers.
 - Added a payment OTP notice for messages that explicitly warn against sharing a code and match the payment format. Extra links and disclosure requests prevent the match.
 - Verified the interface with 43 passing software tests. The reported holdout scores measure the classifiers before the interface applies its rules.
+
+## Borderline predictions, 30 December 2026
+
+- Inspected grouped training-fold errors. A higher hard threshold reduced false warnings but also missed more smishing. Lower logistic regression regularization strength worsened both models' validation results.
+- The interface now labels positive scores from 0.50 to below 0.70 in English, or below 0.60 in the multilingual model, as **Needs review** and advises independent verification. This changes presentation, not the frozen classifier or its reported accuracy.
+- On grouped training folds, the English review band contained 74 normal and 50 smishing SMS. The multilingual band contained 31 normal and 62 smishing SMS. These messages remain cautions rather than safety confirmations.
+- The software suite passed 44 checks.

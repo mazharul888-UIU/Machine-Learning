@@ -3,12 +3,36 @@
 from src.panicshield.claims import extract_claim
 from src.panicshield.context import check_context, check_security_events
 from src.panicshield.model import predict
+from src.panicshield.model import load_model
+from src.panicshield.multilingual import clean, is_multilingual, load_multilingual
+from src.panicshield.normalize import normalize
 from src.panicshield.rules import (
     detect_secret_request,
     has_payout_offer,
     is_payment_otp_notice,
     sim_warning,
 )
+
+REVIEW_LIMITS = {"english": 0.7, "multilingual": 0.6}
+
+
+def _borderline_prediction(text: str) -> bool:
+    """Mark low-confidence positive scores for review, without changing the model."""
+    normalized = normalize(text)
+    multilingual = is_multilingual(normalized)
+    try:
+        if multilingual:
+            pipeline, manifest = load_multilingual()
+            cleaned = clean(text)
+        else:
+            pipeline, manifest = load_model(for_inference=True)
+            cleaned = normalized
+        probability = pipeline.predict_proba([cleaned])[0, 1]
+        return manifest["settings"]["threshold"] <= probability < REVIEW_LIMITS[
+            "multilingual" if multilingual else "english"
+        ]
+    except (OSError, ValueError, KeyError):
+        return False
 
 
 def analyze(
@@ -23,6 +47,12 @@ def analyze(
     if mode not in {"Standard", "Demo"}:
         raise ValueError("Unknown analysis mode")
     phishing, phishing_detail = predict(text)
+    if phishing == "Possible smishing" and _borderline_prediction(text):
+        phishing = "Needs review"
+        phishing_detail = (
+            "The classifier found a borderline signal. Verify the message through the official app "
+            "or a contact you already know."
+        )
     payout = has_payout_offer(text)
     mobile_warning = sim_warning(text, operator_selected=operator is not None)
     action = detect_secret_request(text)
@@ -64,6 +94,9 @@ def analyze(
     elif phishing == "Possible smishing":
         recommendation = "Possible smishing. Verify the request through an independently known contact."
         level = "warning"
+    elif phishing == "Needs review":
+        recommendation = "The message needs review. Verify through the official app or a contact you already know."
+        level = "caution"
     elif notice["status"] == "Contradicted":
         recommendation = "The service claim conflicts with a dated notice. Verify independently; the sender is unverified."
         level = "caution"

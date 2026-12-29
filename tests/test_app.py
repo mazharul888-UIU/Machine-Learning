@@ -30,6 +30,7 @@ def test_bank_and_time_clear(monkeypatch) -> None:
     from src.panicshield import analyze
 
     monkeypatch.setattr(analyze, "predict", lambda text: ("Possible smishing", "Example"))
+    monkeypatch.setattr(analyze, "_borderline_prediction", lambda text: False)
     app = AppTest.from_file(str(APP)).run()
     app.text_area(key="message").input("Check your account.").run()
     app.text_input(key="bank").input("Example Bank").run()
@@ -82,6 +83,19 @@ def test_payment_notice_with_classifier_flag(monkeypatch):
     app.text_area(key="message").input(notice + " Visit [URL] to cancel.").run()
     app.button(key="analyze_button").click().run()
     assert app.subheader[0].value == "Possible smishing"
+
+
+def test_borderline_prediction_requests_verification(monkeypatch):
+    from src.panicshield import analyze
+
+    monkeypatch.setattr(analyze, "predict", lambda text: ("Possible smishing", "Example"))
+    monkeypatch.setattr(analyze, "_borderline_prediction", lambda text: True)
+    app = AppTest.from_file(str(APP)).run()
+    app.text_area(key="message").input("Your account requires a review.").run()
+    app.button(key="analyze_button").click().run()
+    assert app.subheader[0].value == "Needs review"
+    assert "Verify" in app.session_state["result"]["recommendation"]
+    assert "sender" not in app.session_state["result"]["verdict_detail"].lower()
 
 
 def test_banglish_offer_with_negative_english_prediction(monkeypatch):

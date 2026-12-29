@@ -4,7 +4,7 @@ PanicShield reviews bank and SIM-related SMS locally in English, Bangla and Bang
 
 Paste the redacted SMS, choose **Bank** or **Mobile operator**, and select **Analyze**. The claimed sender name and receipt date and time are optional. The model uses the SMS text. A link alone prompts for the surrounding message because the model masks addresses.
 
-The app combines the classifier with rules for SIM scams, large payout offers and requests for secrets. A payment message that warns against sharing an OTP and matches the expected format can display **Payment OTP notice**. Additional instructions or links prevent that match. The sender remains unverified.
+The app combines the classifier with rules for SIM scams, large payout offers and requests for secrets. A payment message that warns against sharing an OTP and matches the expected format can display **Payment OTP notice**. Additional instructions or links prevent that match. A borderline model score displays **Needs review** with verification guidance. The reported holdout accuracy measures the classifier at its original 0.50 decision threshold. The sender remains unverified.
 
 ## Run on Windows PowerShell
 

@@ -40,6 +40,12 @@ The expected 7,407 rows contain 5,424 normal, 428 promo, 433 general spam, and 1
 
 `src/panicshield/normalize.py` is the shared cleaning function for future training and the app path. It preserves existing `[URL]`, `[EMAIL]`, and `[NUMBER]` markers, masks contact details and secret values, and keeps negation. Run the fictional-fixture checks with `python -m pytest -p no:cacheprovider tests -q`.
 
+## Learning the training process
+
+The [Bengali preprocessing notebook](PanicShield_Preprocessing.ipynb) uses fictional SMS examples and shows aggregate project counts when run locally. You can open it in Colab without uploading the dataset.
+
+The [training walkthrough](training_walkthrough.py) uses the local CSV files and saved splits to compare word and character TF-IDF across five folds. It fits the selected classifier in memory. From the project root, run `python training_walkthrough.py english` or `python training_walkthrough.py multilingual` inside the virtual environment.
+
 ## Reproducing the 70/30 experiment
 
 The app now also loads a separate Bangla, Banglish and mixed SMS classifier. Its 1,581-message holdout accuracy was 96.90%. See [multilingual data, results and limitations](data/MULTILINGUAL.md). The English experiment below uses its own dataset and model.
